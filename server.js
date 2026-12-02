@@ -117,6 +117,16 @@ function allTimeRows() {
     .sort((a,b)=>b.points-a.points || b.wins-a.wins || b.correct-a.correct)
     .slice(0,30);
 }
+function historySummary() {
+  const players = Object.values(persistent.people);
+  const wins = players.reduce((max, player) => Math.max(max, player.wins), 0);
+  const leaders = wins > 0
+    ? players.filter(player => player.wins === wins).map(player => player.name).sort()
+    : [];
+  const recent = persistent.history.slice(-10).reverse()
+    .map(({ at, winners }) => ({ at, winners }));
+  return { wins, leaders, recent };
+}
 function state() {
   const q = game.phase === "tiebreak" ? game.tieQuestion : (game.phase==="question" || game.phase==="reveal") ? game.questions[game.round] : null;
   return {
@@ -137,6 +147,7 @@ function state() {
     question: q ? { id:q.id, category:q.category, prompt:q.prompt, options:q.options } : null,
     answeredIds: Object.keys(game.answers),
     allTime: allTimeRows(),
+    history: historySummary(),
     weekCounter: persistent.weekCounter,
     cycle: persistent.cycle
   };
@@ -309,23 +320,30 @@ function finishMatch(winnerId) {
   io.emit("finished", game.finalResult);
   broadcast();
 }
-function assignNewHost() {
-  game.hostId = Object.keys(connected)[0] || null;
-}
+const HOST_PIN = process.env.HOST_PIN || "Aquarossa";
 
 io.on("connection", socket => {
   // A browser first connects as a waiting client, NOT as a player.
   // Each tab/device has its own socket id and local language preference.
   connected[socket.id] = { language:"es" };
-  if (!game.hostId && ["waiting","idle"].includes(game.phase)) game.hostId = socket.id;
 
   socket.emit("bootstrap", {});
   socket.emit("joined", { id:socket.id, host:socket.id===game.hostId });
   socket.emit("state", state());
   broadcast();
 
-  socket.on("start-lobby", () => {
-    if (socket.id !== game.hostId || !["waiting","idle"].includes(game.phase)) return;
+  function authorizeHost(pin) {
+    if (socket.id === game.hostId) return true;
+    if (pin === HOST_PIN) {
+      game.hostId = socket.id;
+      return true;
+    }
+    socket.emit("host-pin-error");
+    return false;
+  }
+
+  socket.on("start-lobby", pin => {
+    if (!["waiting","idle"].includes(game.phase) || !authorizeHost(pin)) return;
     game.players = {};
     game.phase = "waiting";
     startLobbyCountdown();
@@ -371,8 +389,8 @@ io.on("connection", socket => {
     maybeRevealEarly();
   });
 
-  socket.on("new-match", () => {
-    if (socket.id !== game.hostId || game.phase !== "finished") return;
+  socket.on("new-match", pin => {
+    if (game.phase !== "finished" || !authorizeHost(pin)) return;
     game.matchId += 1;
     clearTimeout(lobbyTimer); clearTimeout(questionTimer); clearTimeout(revealTimer); clearTimeout(tieTimer);
     game.phase = "waiting";
@@ -389,7 +407,7 @@ io.on("connection", socket => {
     delete connected[socket.id];
     const wasPlayer = !!game.players[socket.id];
     if (wasPlayer) delete game.players[socket.id];
-    if (socket.id === game.hostId) assignNewHost();
+    if (socket.id === game.hostId) game.hostId = null;
     if (game.phase === "question" && wasPlayer) maybeRevealEarly();
     if (game.phase.startsWith("tie") && wasPlayer) {
       if (checkTiePlayers() && game.phase === "tiebreak" && game.tieIds.every(id => game.answers[id])) retryTie();
@@ -400,4 +418,4 @@ io.on("connection", socket => {
   });
 });
 
-server.listen(process.env.PORT || 3000, () => console.log("Aquarossa Culture Battle V7 ready"));
+server.listen(process.env.PORT || 3000, () => console.log("Aquarossa Culture Battle V9 ready"));

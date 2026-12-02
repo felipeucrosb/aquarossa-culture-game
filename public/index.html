@@ -16,15 +16,34 @@
 .reveal{margin-top:22px;padding:18px;border-radius:22px;background:linear-gradient(125deg,#FFF1F6,#FFF9FB);border:1px solid #F7D8E5}.answerResults{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin:12px 0}.answerResult{background:#fff;border-radius:16px;padding:12px;border:1px solid #F0E1E7}.answerResult.correct{border-color:#BCE7CC;background:#F4FFF8}.answerResult.wrong{border-color:#F3C7D3}.answerResult .ans{font-size:24px;font-weight:950;color:var(--lotus)}
 #finish{padding:34px;text-align:center}.finishTitle{font-size:52px;font-weight:950;margin:10px 0}.podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;max-width:860px;margin:24px auto}.podiumCard{padding:20px;border-radius:24px;background:#fff9fb;border:1px solid #F6DCE6}.podiumCard img{width:90px;height:94px;border-radius:22px;object-fit:cover}.podiumCard .place{font-size:13px;color:var(--muted)}.podiumCard .pts{font-size:34px;font-weight:950;color:var(--lotus)}
 @media(max-width:980px){.founderGrid{grid-template-columns:repeat(2,1fr)}.lobbyGrid,#game{grid-template-columns:1fr}.playerList{grid-template-columns:1fr}.side{order:0}}
+.historyPanel{margin-top:20px;padding:20px;text-align:left;overflow-wrap:anywhere}
+.historyPanel h2{margin:0 0 8px}.historyPanel h3{margin:18px 0 4px}
+.historyPanel ol{margin:0;padding-left:24px}
+.historyPanel li{padding:8px 0;border-bottom:1px solid #F6E9EE}
+.historyPanel time{margin-left:8px}
+#hostDialog{width:min(420px,calc(100% - 32px));border:1px solid #F0E1E7;padding:24px}
+#hostDialog::backdrop{background:rgba(35,13,25,.55)}
+#hostDialog h2{margin-top:0}
+#hostDialog .namebox{margin:8px 0}
 </style></head>
 <body><div class="shell">
 <header><img class="logo" src="/assets/aquarossa-logo.png" alt="Aquarossa Farms"/><div class="headerPill">5 rounds · 30 seconds · 1–50 players</div></header>
 <section id="landing" class="hidden"></section>
-<section id="lobby"><div class="lobbyGrid"><div class="card matchBox"><span class="tag" id="roomTag">Waiting Room</span><h2 id="roomTitle">Waiting for Lobby</h2><div class="countBig" id="lobbyCountdown">WAITING</div><p class="muted" id="lobbyHelp">Mantén esta pestaña abierta. Cuando el host abra el lobby, cada navegador entrará como un jugador independiente.</p><div style="margin:18px 0"><span class="tag">Language / Idioma</span><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="ghost" id="langEs">ESPAÑOL</button><button class="ghost" id="langEn">ENGLISH</button></div></div><form id="joinForm" class="hidden" style="margin:20px 0"><label for="playerName">Nombre de usuario / Username</label><div class="namebox"><input id="playerName" maxlength="30" required autocomplete="nickname" placeholder="Tu nombre / Your name"/></div><button class="primary" id="joinButton" type="submit">JOIN</button><p id="joinError" role="alert" class="muted"></p></form><p id="joinedName" class="hidden"></p><button class="primary hidden" id="startLobby">OPEN LOBBY · 30 SEC</button><button class="ghost" id="copyLink" style="margin-top:10px">COPY INVITE LINK</button></div><div class="card playersBox"><div style="display:flex;justify-content:space-between;align-items:center"><div><span class="tag">Connected players</span><h2 id="playerCount">0</h2></div><div class="muted">Los jugadores aparecen aquí únicamente cuando el lobby está abierto.</div></div><div class="playerList" id="playerList"></div></div></div></section>
+<section id="lobby"><div class="lobbyGrid"><div class="card matchBox"><span class="tag" id="roomTag">Waiting Room</span><h2 id="roomTitle">Waiting for Lobby</h2><div class="countBig" id="lobbyCountdown">WAITING</div><p class="muted" id="lobbyHelp">Mantén esta pestaña abierta. Cuando el host abra el lobby, cada navegador entrará como un jugador independiente.</p><div style="margin:18px 0"><span class="tag">Language / Idioma</span><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="ghost" id="langEs">ESPAÑOL</button><button class="ghost" id="langEn">ENGLISH</button></div></div><form id="joinForm" class="hidden" style="margin:20px 0"><label for="playerName">Nombre de usuario / Username</label><div class="namebox"><input id="playerName" maxlength="30" required autocomplete="nickname" placeholder="Tu nombre / Your name"/></div><button class="primary" id="joinButton" type="submit">JOIN</button><p id="joinError" role="alert" class="muted"></p></form><p id="joinedName" class="hidden"></p><button class="primary hidden" id="startLobby">OPEN LOBBY · 30 SEC</button><button class="ghost" id="copyLink" style="margin-top:10px">COPY INVITE LINK</button></div><div class="card playersBox"><div style="display:flex;justify-content:space-between;align-items:center"><div><span class="tag">Connected players</span><h2 id="playerCount">0</h2></div><div class="muted">Los jugadores aparecen aquí únicamente cuando el lobby está abierto.</div></div><div class="playerList" id="playerList"></div></div></div><section class="card historyPanel" id="lobbyHistory"></section></section>
 <section id="tieScreen" class="card hidden" style="padding:48px 24px;text-align:center"><span class="tag">MATA-MATA · SUDDEN DEATH</span><h1 id="tieTitle" class="gradientText" style="font-size:clamp(36px,6vw,64px)"></h1><h2 id="tieNames"></h2><p id="tieRules" style="font-size:20px;line-height:1.7;max-width:720px;margin:24px auto"></p><div id="tieCount" class="countBig" style="font-size:110px"></div><p id="tieAudience" class="muted"></p></section>
 <section id="game" class="hidden"><main class="card questionCard"><div class="qTop"><div style="flex:1"><div style="display:flex;justify-content:space-between"><strong id="roundLabel">ROUND 1 OF 5</strong><span class="muted" id="answeredLabel"></span></div><div class="progressTrack"><div class="progressFill" id="progressFill"></div></div></div><div class="timer" id="timer"><span id="timerSec">30</span></div></div><div class="qCategory" id="qCategory"></div><div class="qText" id="qText"></div><div id="options"></div><div class="reveal hidden" id="reveal"><div id="revealContent"></div></div></main><aside class="side"><div class="card"><span class="tag">LIVE LEADERBOARD</span><div class="scoreTabs" style="margin-top:12px"><button class="tab active" data-tab="match">THIS MATCH</button><button class="tab" data-tab="all">ALL TIME</button><button class="tab" data-tab="wins">WINS</button></div><div id="scoreRows"></div></div><div class="card"><span class="tag" id="missionLabel">Misión</span><p class="missionText" id="missionText">Ayudar a las personas a compartir alegría y expresar cariño a través del regalo de flores, mientras apoyamos a las comunidades lideradas por mujeres cerca de nuestra finca en Guatemala.</p><span class="tag" id="visionLabel">Visión</span><p class="missionText" id="visionText">Hacer que un servicio de entrega de flores de alta calidad sea accesible para todos, con el tiempo de entrega más rápido y al mejor precio.</p></div></aside></section>
-<section id="finish" class="card hidden"><span class="tag">Battle complete</span><div class="finishTitle gradientText">Culture Battle</div><div id="winnerText"></div><div class="podium" id="podium"></div><button class="primary hidden" id="newMatch">NEW MATCH</button></section>
+<section id="finish" class="card hidden"><span class="tag">Battle complete</span><div class="finishTitle gradientText">Culture Battle</div><div id="winnerText"></div><div class="podium" id="podium"></div><button class="primary hidden" id="newMatch">NEW MATCH</button><section class="card historyPanel" id="finishHistory"></section></section>
 </div>
+<dialog id="hostDialog" class="card" aria-labelledby="hostDialogTitle">
+  <form id="hostForm">
+    <h2 id="hostDialogTitle"></h2>
+    <label for="hostPin" id="hostPinLabel"></label>
+    <div class="namebox"><input id="hostPin" type="password" required autofocus></div>
+    <p id="hostPinError" role="alert"></p>
+    <button class="primary" id="confirmHost" type="submit"></button>
+    <button class="ghost" id="cancelHost" type="button"></button>
+  </form>
+</dialog>
 <script>
 const socket=io();
 let myLanguage="es", myId=null, currentState=null, currentTab="match", tick=null, answerLocked=false;
@@ -32,8 +51,33 @@ const byId=id=>document.getElementById(id);
 const tr=(es,en)=>myLanguage==="es"?es:en;
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
 function show(id){["landing","lobby","game","finish","tieScreen"].forEach(x=>byId(x).classList.toggle("hidden",x!==id))}
-byId("startLobby").onclick=()=>socket.emit("start-lobby");
-byId("newMatch").onclick=()=>socket.emit("new-match");
+let hostAction;
+const hostDialog = byId("hostDialog");
+function requestHostAction(action, title) {
+ if (myId && currentState?.hostId === myId) {
+   socket.emit(action);
+   return;
+ }
+ hostAction = action;
+ byId("hostDialogTitle").textContent = title;
+ byId("hostPinLabel").textContent = tr("Clave de anfitrión", "Host password");
+ byId("confirmHost").textContent = tr("Confirmar", "Confirm");
+ byId("cancelHost").textContent = tr("Cancelar", "Cancel");
+ byId("hostPin").value = "";
+ byId("hostPinError").textContent = "";
+ hostDialog.showModal();
+}
+byId("startLobby").onclick = () => requestHostAction("start-lobby", tr("Abrir lobby", "Open lobby"));
+byId("newMatch").onclick = () => requestHostAction("new-match", tr("Nueva partida", "New match"));
+byId("cancelHost").onclick = () => hostDialog.close();
+byId("hostForm").onsubmit = event => {
+ event.preventDefault();
+ byId("hostPinError").textContent = "";
+ socket.emit(hostAction, byId("hostPin").value);
+};
+socket.on("host-pin-error", () => {
+ if (hostDialog.open) byId("hostPinError").textContent = tr("Clave incorrecta.", "Incorrect password.");
+});
 byId("langEs").onclick=()=>setLanguage("es");
 byId("langEn").onclick=()=>setLanguage("en");
 function setLanguage(lang){myLanguage=lang;if(myId)socket.emit("set-language",lang);if(currentState)renderState()}
@@ -41,14 +85,34 @@ byId("joinForm").onsubmit=e=>{e.preventDefault();byId("joinError").textContent="
 socket.on("join-error",code=>{byId("joinError").textContent=({name:tr("Escribe un nombre de 1 a 30 caracteres.","Enter a name of 1 to 30 characters."),duplicate:tr("Ese nombre ya está en uso.","That name is already taken."),closed:tr("El lobby ya cerró.","The lobby has closed."),full:tr("El lobby está lleno.","The lobby is full.")})[code]||code});
 byId("copyLink").onclick=async()=>{try{await navigator.clipboard.writeText(location.href);byId("copyLink").textContent=tr("LINK COPIADO","LINK COPIED")}catch{byId("copyLink").textContent=tr("Copia el link del navegador","Copy the browser URL")}};
 socket.on("joined",d=>{myId=d.id;socket.emit("set-language",myLanguage)});
-socket.on("state",s=>{currentState=s;renderState()});
+socket.on("state", s => {
+ const previousPhase = currentState?.phase;
+ currentState = s;
+ if (hostDialog.open && previousPhase !== s.phase) hostDialog.close();
+ renderState();
+});
 socket.on("disconnect",()=>{answerLocked=true;document.querySelectorAll(".option").forEach(x=>x.disabled=true)});
 function renderState(){
  clearInterval(tick);const s=currentState;
- if(["idle","waiting","lobby"].includes(s.phase)){show("lobby");renderLobby()}
+ if(["idle","waiting","lobby"].includes(s.phase)){show("lobby");renderLobby();renderHistory("lobbyHistory",s.history)}
  else if(["tie-rules","tie-countdown","tie-retry"].includes(s.phase)){show("tieScreen");renderTie()}
  else if(["question","reveal","tiebreak"].includes(s.phase)){show("game");renderGame()}
- else if(s.phase==="finished"){renderFinish(s.finalResult||{})}
+ else if(s.phase==="finished"){renderFinish(s.finalResult||{});renderHistory("finishHistory",s.history)}
+}
+function renderHistory(id, { wins, leaders, recent }) {
+ const dateFormat = new Intl.DateTimeFormat(myLanguage === "es" ? "es" : "en", { dateStyle: "medium" });
+ const leaderText = leaders.length
+   ? escapeHtml(leaders.join(", ")) + " · " + wins + (wins === 1 ? tr(" victoria", " win") : tr(" victorias", " wins"))
+   : tr("Aún no hay victorias registradas.", "No wins recorded yet.");
+ const matches = recent.map(({ at, winners }) =>
+   `<li><strong>${winners.map(escapeHtml).join(", ") || tr("Sin ganador", "No winner")}</strong><time class="muted" datetime="${escapeHtml(at)}">${dateFormat.format(new Date(at))}</time></li>`
+ ).join("");
+ byId(id).innerHTML = `
+   <h2>${tr("Historial de partidas", "Match history")}</h2>
+   <p><strong>${tr("Más victorias", "Most wins")}</strong> · ${leaderText}</p>
+   <h3>${tr("Últimas 10 partidas", "Last 10 matches")}</h3>
+   ${matches ? `<ol>${matches}</ol>` : `<p class="muted">${tr("Aún no hay partidas registradas.", "No matches recorded yet.")}</p>`}
+ `;
 }
 function clock(deadline,callback){const update=()=>callback(Math.max(0,Math.ceil((deadline-Date.now())/1000)));update();tick=setInterval(update,100)}
 function renderLobby(){
@@ -57,7 +121,8 @@ function renderLobby(){
  byId("playerList").innerHTML=ps.map(([id,p],i)=>`<div class="playerRow"><div class="letter">${i+1}</div><div class="playerMeta"><strong>${escapeHtml(p.name)} ${id===myId?tr("· TÚ","· YOU"):""} ${p.host?"· HOST":""}</strong><small>${p.language==="en"?"ENGLISH":"ESPAÑOL"}</small></div><span class="ready">JOINED</span></div>`).join("");
  byId("roomTag").textContent=waiting?"WAITING ROOM":"LOBBY OPEN";
  byId("roomTitle").textContent=waiting?tr("Esperando al host","Waiting for host"):tr("La partida empieza en","Match starts in");
- byId("startLobby").classList.toggle("hidden",s.hostId!==myId||!waiting);
+ byId("startLobby").classList.toggle("hidden", !waiting);
+ byId("startLobby").textContent = tr("ABRIR LOBBY · 30 SEG", "OPEN LOBBY · 30 SEC");
  byId("joinForm").classList.toggle("hidden",waiting||joined);
  byId("joinedName").classList.toggle("hidden",!joined);
  byId("joinedName").textContent=joined?tr("Entraste como ","Joined as ")+s.players[myId].name:"";
@@ -95,5 +160,5 @@ function renderScores(){
  let rank=0;byId("scoreRows").innerHTML=rows.map((r,i)=>{if(i===0||r.val!==rows[i-1].val)rank=i+1;return `<div class="scoreRow" ${r.id===myId?'style="background:#FFF0F6;border-radius:12px"':""}><div class="letter">${rank}</div><div class="scoreName"><strong>${escapeHtml(r.name)}</strong><small>${currentTab==="match"?tr("Esta partida","This match"):r.games+tr(" partidas"," games")}</small></div><div class="scorePts">${r.val}</div></div>`}).join("")||`<p class="muted">${tr("Sin resultados todavía","No results yet")}</p>`;
 }
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{currentTab=t.dataset.tab;renderScores()});
-function renderFinish(d){show("finish");byId("winnerText").innerHTML=`<h2>${tr("Ganador","Winner")}: <span class="gradientText">${(d.winners||[]).map(escapeHtml).join(" & ")||tr("Sin ganador","No winner")}</span></h2>${d.tiebreak?`<p>${tr("Victoria en el mata-mata","Won in sudden death")}</p>`:""}`;byId("podium").innerHTML=(d.rows||[]).map((r,i)=>`<div class="podiumCard"><div class="place">${r.id===d.winnerId?"🏆": "#"+(i+1)}</div><h3>${escapeHtml(r.name)}</h3><div class="pts">${r.score} / 5</div></div>`).join("");byId("newMatch").classList.toggle("hidden",currentState.hostId!==myId)}
+function renderFinish(d){show("finish");byId("winnerText").innerHTML=`<h2>${tr("Ganador","Winner")}: <span class="gradientText">${(d.winners||[]).map(escapeHtml).join(" & ")||tr("Sin ganador","No winner")}</span></h2>${d.tiebreak?`<p>${tr("Victoria en el mata-mata","Won in sudden death")}</p>`:""}`;byId("podium").innerHTML=(d.rows||[]).map((r,i)=>`<div class="podiumCard"><div class="place">${r.id===d.winnerId?"🏆": "#"+(i+1)}</div><h3>${escapeHtml(r.name)}</h3><div class="pts">${r.score} / 5</div></div>`).join("");byId("newMatch").textContent=tr("NUEVA PARTIDA","NEW MATCH");byId("newMatch").classList.remove("hidden")}
 </script></body></html>
